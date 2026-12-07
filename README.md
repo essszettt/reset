@@ -22,3 +22,4 @@ Application (dot command) to reset the system (ZX Spectrum Next)
 ### HISTORY
 
 - 0.1.0   Initual version
+- 0.1.1   Support for latest NextZXOS and z88dk 2.5
