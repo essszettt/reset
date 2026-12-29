@@ -73,7 +73,7 @@ endif
 
 ### Build Target #######################
 all: libzxn
-	$(info LIB_DIR = $(LIB_DIR))
+#	$(info LIB_DIR = $(LIB_DIR))
 	$(CC) +$(TARGET) $(CFLAGS) $(SRCS) $(LDFLAGS)
 ifeq ($(APPTYPE), dotn)
 ifeq ($(OS),Windows_NT)
@@ -83,7 +83,7 @@ endif
 endif
 
 libzxn:
-	$(MAKE) -C $(LIB_DIR)/libzxn/build BUILD=$(BUILD)
+	@$(MAKE) -C $(LIB_DIR)/libzxn/build BUILD=$(BUILD) --no-print-directory
 
 ### Push to emulator image #############
 push:
@@ -97,4 +97,4 @@ clean:
 	@$(RM) $(wildcard $(BLD_DIR)/*.sym)
 	@$(RM) $(wildcard $(SRC_DIR)/*.lis)
 	@$(RM) $(wildcard $(SRC_DIR)/*.sym)
-	@$(MAKE) -C $(LIB_DIR)/libzxn/build clean
+	@$(MAKE) -C $(LIB_DIR)/libzxn/build clean --no-print-directory

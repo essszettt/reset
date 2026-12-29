@@ -57,11 +57,6 @@
 #pragma disable_warning 323
 #endif
 
-/*!
-Default reset mode, used if no argument is given
-*/
-#define uiRESET_DEFAULT (0x01)
-
 /*============================================================================*/
 /*                               Namespaces                                   */
 /*============================================================================*/
@@ -84,34 +79,7 @@ Default reset mode, used if no argument is given
 /*!
 Global (static) data of the application.
 */
-static struct _state
-{
-  /*!
-  If this flag is set, then this structure is initialized
-  */
-  bool bInitialized;
-
-  /*!
-  Action to execute (help, version, sreenshot, ...)
-  */
-  action_t eAction;
-
-  /*!
-  Backup: Current speed of Z80N
-  */
-  uint8_t uiCpuSpeed;
-
-  /*!
-  Reset mode to execute via NREG 0x02: hard/soft/???
-  */
-  uint8_t uiMode;
-
-  /*!
-  Exitcode of the application, that is handovered to BASIC
-  */
-  int iExitCode;
-
-} g_tState;
+appdata_t g_tState;
 
 /*============================================================================*/
 /*                               Prototypen                                   */
@@ -166,9 +134,9 @@ void _construct(void)
   if (!g_tState.bInitialized)
   {
     g_tState.eAction    = ACTION_NONE;
-    g_tState.iExitCode  = EOK;
-    g_tState.uiMode     = uiRESET_DEFAULT;
     g_tState.uiCpuSpeed = zxn_getspeed();
+    g_tState.uiMode     = uiRESET_DEFAULT;
+    g_tState.iExitCode  = EOK;
 
     zxn_setspeed(RTM_28MHZ);
     g_tState.bInitialized  = true;
@@ -250,11 +218,11 @@ int parseArguments(int argc, char* argv[])
       }
       else if ((0 == strcmp(acArg, "-H")) || (0 == stricmp(acArg, "--hard")))
       {
-        g_tState.uiMode = 0x02;
+        g_tState.uiMode = RR_HARD_RESET;
       }
       else if ((0 == strcmp(acArg, "-S")) || (0 == stricmp(acArg, "--soft")))
       {
-        g_tState.uiMode = 0x01;
+        g_tState.uiMode = RR_SOFT_RESET;
       }
       else if ((0 == strcmp(acArg, "-r")) || (0 == stricmp(acArg, "--reset")))
       {
@@ -301,6 +269,7 @@ int parseArguments(int argc, char* argv[])
 int showHelp(void)
 {
   char_t acBuffer[0x10];
+
   strncpy(acBuffer, VER_INTERNALNAME_STR, sizeof(acBuffer));
   strupr(acBuffer);
 
@@ -333,13 +302,9 @@ int showInfo(void)
 
   if (ESX_DOSVERSION_NEXTOS_48K != (uiVersion = esx_m_dosversion()))
   {
-    version_t tVersion;
-    tVersion.uiMajor = zxn_bcd2bin(ESX_DOSVERSION_NEXTOS_MAJOR(uiVersion));
-    tVersion.uiMinor = zxn_bcd2bin(ESX_DOSVERSION_NEXTOS_MINOR(uiVersion));
-    tVersion.uiPatch = 0;
-
     snprintf(acBuffer, sizeof(acBuffer), "NextOS %u.%02u",
-             tVersion.uiMajor, tVersion.uiMinor);
+             zxn_bcd2bin(ESX_DOSVERSION_NEXTOS_MAJOR(uiVersion)),
+             zxn_bcd2bin(ESX_DOSVERSION_NEXTOS_MINOR(uiVersion)));
   }
   else
   {
@@ -347,8 +312,8 @@ int showInfo(void)
   }
 
   //      0.........1.........2.........3.
-  printf(" version %s (%s)\n", VER_FILEVERSION_STR, acBuffer);
-  printf(" version %s (%s)\n", ZXN_VERSION_STR, ZXN_PRODUCTNAME_STR);
+  printf(" Version %s (%s)\n", VER_FILEVERSION_STR, acBuffer);
+  printf("         %s (%s)\n", ZXN_VERSION_STR, ZXN_PRODUCTNAME_STR);
   printf(" Stefan Zell (info@diezells.de)\n");
 
   return EOK;

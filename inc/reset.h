@@ -43,6 +43,10 @@
 /*============================================================================*/
 /*                               Defines                                      */
 /*============================================================================*/
+/*!
+Default reset mode, used if no argument is given
+*/
+#define uiRESET_DEFAULT (RR_SOFT_RESET)
 
 /*============================================================================*/
 /*                               Namespaces                                   */
@@ -73,6 +77,38 @@ typedef enum _action
   ACTION_INFO,
   ACTION_RESET
 } action_t;
+
+/*!
+Global (static) data of the application.
+*/
+typedef struct _appdata
+{
+  /*!
+  If this flag is set, then this structure is initialized
+  */
+  bool bInitialized;
+
+  /*!
+  Action to execute (help, version, sreenshot, ...)
+  */
+  action_t eAction;
+
+  /*!
+  Backup: Current speed of Z80N
+  */
+  uint8_t uiCpuSpeed;
+
+  /*!
+  Reset mode to execute via NREG 0x02: hard/soft/???
+  */
+  uint8_t uiMode;
+
+  /*!
+  Exitcode of the application, that is handovered to BASIC
+  */
+  int iExitCode;
+
+} appdata_t;
 
 /*============================================================================*/
 /*                               Prototypen                                   */
