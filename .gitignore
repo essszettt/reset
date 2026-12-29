@@ -1,2 +1,6 @@
+build/*.lis
+build/*.map
 build/*.o
-
+build/*.sym
+src/*.lis
+src/*.sym
